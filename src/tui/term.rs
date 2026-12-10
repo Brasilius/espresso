@@ -224,7 +224,7 @@ pub fn poll_key(timeout_ms: i32) -> Option<Key> {
 
 #[cfg(unix)]
 fn poll_byte(timeout_ms: i32) -> Option<u8> {
-    use std::ffi::c_int;
+    use std::ffi::{c_int, c_void};
 
     #[cfg(target_os = "macos")]
     type NfdsT = std::ffi::c_uint;
@@ -242,7 +242,7 @@ fn poll_byte(timeout_ms: i32) -> Option<u8> {
 
     unsafe extern "C" {
         fn poll(fds: *mut PollFd, nfds: NfdsT, timeout: c_int) -> c_int;
-        fn read(fd: c_int, buf: *mut u8, count: usize) -> isize;
+        fn read(fd: c_int, buf: *mut c_void, count: usize) -> isize;
     }
 
     let mut pfd = PollFd {
@@ -259,7 +259,7 @@ fn poll_byte(timeout_ms: i32) -> Option<u8> {
 
     let mut byte = 0u8;
     // SAFETY: `byte` is a valid 1-byte buffer on the stack.
-    let n = unsafe { read(0, &mut byte, 1) };
+    let n = unsafe { read(0, (&mut byte as *mut u8).cast::<c_void>(), 1) };
     if n == 1 { Some(byte) } else { None }
 }
 
