@@ -1,0 +1,11 @@
+[package]
+name = "espresso"
+version = "0.1.0"
+edition = "2024"
+description = "A lightweight CLI utility to keep your machine awake for a set duration or indefinitely"
+
+[[bin]]
+name = "espresso"
+path = "src/main.rs"
+
+[dependencies]
