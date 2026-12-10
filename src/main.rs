@@ -1,6 +1,7 @@
 mod cli;
 mod inhibitor;
 mod signal;
+mod tui;
 
 use std::env;
 use std::process::ExitCode;
@@ -25,6 +26,7 @@ fn main() -> ExitCode {
             return ExitCode::SUCCESS;
         }
         Ok(Action::Run(cfg)) => cfg,
+        Ok(Action::Tui(cfg)) => return tui::run(cfg),
         Err(err) => {
             eprintln!("espresso: {err}");
             return ExitCode::from(2);

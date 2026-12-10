@@ -17,6 +17,7 @@ espresso --24h        # Keep awake for 24 hours
 Additional flags:
 
 - `-d`, `--display` — Also prevent the display from sleeping
+- `--tui` — Launch the interactive pixel-art TUI (prompts for your system password or requires running with `sudo espresso --tui`; standard CLI usage does not require elevated privileges)
 - `-h`, `--help` — Show help message
 - `-V`, `--version` — Show version
 

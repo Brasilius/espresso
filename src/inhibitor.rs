@@ -24,7 +24,26 @@ pub struct SleepInhibitor {
 
 impl SleepInhibitor {
     pub fn start(keep_display_awake: bool) -> Result<Self, InhibitorError> {
-        let (program, args) = command_spec(keep_display_awake, std::process::id())?;
+        Self::start_with_options(keep_display_awake, true)
+    }
+
+    /// Start the sleep inhibitor without allowing interactive Polkit password prompts
+    /// (used inside the raw-mode TUI so the terminal is never hijacked).
+    pub fn start_non_interactive(keep_display_awake: bool) -> Result<Self, InhibitorError> {
+        Self::start_with_options(keep_display_awake, false)
+    }
+
+    fn start_with_options(
+        keep_display_awake: bool,
+        allow_interactive_auth: bool,
+    ) -> Result<Self, InhibitorError> {
+        let (program, mut args) = command_spec(keep_display_awake, std::process::id())?;
+        #[cfg(target_os = "linux")]
+        if !allow_interactive_auth {
+            args.insert(0, "--no-ask-password".to_string());
+        }
+        #[cfg(not(target_os = "linux"))]
+        let _ = (allow_interactive_auth, &mut args);
 
         let mut command = Command::new(program);
         command

@@ -21,6 +21,7 @@ impl Mode {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Action {
     Run(Config),
+    Tui(Config),
     Help,
     Version,
 }
@@ -51,6 +52,7 @@ where
 {
     let mut selected_mode: Option<(Mode, String)> = None;
     let mut keep_display_awake = false;
+    let mut use_tui = false;
 
     for raw in args {
         let arg = raw.as_ref();
@@ -58,6 +60,7 @@ where
             "-h" | "--help" => return Ok(Action::Help),
             "-V" | "--version" => return Ok(Action::Version),
             "-d" | "--display" => keep_display_awake = true,
+            "--tui" => use_tui = true,
             "--infinite" => set_mode(&mut selected_mode, Mode::Infinite, arg)?,
             "--10m" => set_mode(
                 &mut selected_mode,
@@ -96,10 +99,16 @@ where
         .map(|(m, _)| m)
         .unwrap_or(Mode::Timed(Duration::from_secs(DEFAULT_DURATION_SECS)));
 
-    Ok(Action::Run(Config {
+    let config = Config {
         mode,
         keep_display_awake,
-    }))
+    };
+
+    if use_tui {
+        Ok(Action::Tui(config))
+    } else {
+        Ok(Action::Run(config))
+    }
 }
 
 fn set_mode(
@@ -146,6 +155,7 @@ OPTIONS:
     --2h             Keep awake for 2 hours
     --24h            Keep awake for 24 hours
     -d, --display    Also prevent the display from sleeping
+    --tui            Launch the interactive pixel-art TUI
     -h, --help       Print this help message
     -V, --version    Print version information
 
@@ -238,6 +248,27 @@ mod tests {
         assert_eq!(parse_args(["-h"]).unwrap(), Action::Help);
         assert_eq!(parse_args(["--version"]).unwrap(), Action::Version);
         assert_eq!(parse_args(["-V"]).unwrap(), Action::Version);
+    }
+
+    #[test]
+    fn parses_tui_flag() {
+        let action = parse_args(["--tui"]).unwrap();
+        assert_eq!(
+            action,
+            Action::Tui(Config {
+                mode: Mode::Timed(Duration::from_secs(5 * 3600)),
+                keep_display_awake: false,
+            })
+        );
+
+        let action = parse_args(["--tui", "--30m", "-d"]).unwrap();
+        assert_eq!(
+            action,
+            Action::Tui(Config {
+                mode: Mode::Timed(Duration::from_secs(30 * 60)),
+                keep_display_awake: true,
+            })
+        );
     }
 
     #[test]

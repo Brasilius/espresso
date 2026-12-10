@@ -15,6 +15,7 @@ fn prints_help() {
     assert!(stdout.contains("--1h"));
     assert!(stdout.contains("--2h"));
     assert!(stdout.contains("--24h"));
+    assert!(stdout.contains("--tui"));
     assert!(stdout.contains("5 hours"));
 }
 
@@ -43,4 +44,12 @@ fn errors_on_unknown_flag() {
     assert_eq!(output.status.code(), Some(2));
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("unknown option"));
+}
+
+#[test]
+fn tui_requires_interactive_tty() {
+    let output = espresso_bin().arg("--tui").output().unwrap();
+    assert_eq!(output.status.code(), Some(2));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("TTY"));
 }
